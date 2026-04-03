@@ -1,4 +1,4 @@
-"""
+r"""
 Registro de inicialização automática com o sistema operacional.
 
   macOS  → LaunchAgent plist em ~/Library/LaunchAgents/

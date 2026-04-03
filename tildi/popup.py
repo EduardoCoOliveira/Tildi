@@ -8,7 +8,17 @@ IMPORTANTE: deve ser chamado a partir da main thread (tkinter + macOS).
 
 from __future__ import annotations
 
-import tkinter as tk
+try:
+    import tkinter as tk
+    _TKINTER_AVAILABLE = True
+except ModuleNotFoundError:
+    _TKINTER_AVAILABLE = False
+    print(
+        "[Tildi] AVISO: tkinter não encontrado. O modo Permissão não estará disponível.\n"
+        "  Para instalar no macOS (Homebrew): brew install python-tk@3.13\n"
+        "  Depois reinicie o Tildi."
+    )
+
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -19,8 +29,13 @@ def ask_user(request: dict, app_state: "AppState") -> None:
     """
     Exibe o popup e, se o usuário confirmar, aplica a correção.
     Chamado pelo main loop a partir da main thread.
+    Se tkinter não estiver disponível, aplica a correção diretamente (modo AUTO forçado).
     """
     from tildi import corrector  # import tardio para evitar circular
+
+    if not _TKINTER_AVAILABLE:
+        corrector.apply_request(request, app_state)
+        return
 
     timeout_ms = app_state.config.get("popup_timeout_ms", 3000)
     display = request.get("display", request.get("corrected_word", ""))
