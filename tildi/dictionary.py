@@ -472,6 +472,180 @@ CORRECTIONS: dict[str, str] = {
     "genial": "genial",       # sem acento — removido
     "heroi": "herói",
     "herois": "heróis",
+    # ─── Transporte e cotidiano ───────────────────────────────────────────────
+    "onibus": "ônibus",
+    "oleo": "óleo",
+    "oleos": "óleos",
+    "camera": "câmera",
+    "cameras": "câmeras",
+    "cambio": "câmbio",
+    "ancora": "âncora",
+    "anfora": "ânfora",
+    "orbita": "órbita",
+    "orbitas": "órbitas",
+    "optica": "óptica",
+    "optico": "óptico",
+    "oxido": "óxido",
+    "oxidos": "óxidos",
+    "atomo": "átomo",
+    "atomos": "átomos",
+    "exito": "êxito",
+    "exitos": "êxitos",
+    "exame": "exame",       # sem acento — filtrado
+    "impeto": "ímpeto",
+    "indole": "índole",
+    "idolo": "ídolo",
+    "idolos": "ídolos",
+    "icone": "ícone",
+    "icones": "ícones",
+    "acne": "acne",         # sem acento — filtrado
+    "epidemia": "epidemia", # sem acento — filtrado
+    "academia": "academia", # sem acento — filtrado
+    # ─── Palavras de uso diário ───────────────────────────────────────────────
+    "vovo": "vovó",
+    "avoa": "avó",
+    "avoo": "avô",
+    "bebe": "bebê",
+    "bebes": "bebês",
+    "cafes": "cafés",
+    "file": "filé",
+    "files": "filés",
+    "cliche": "clichê",
+    "purê": "purê",
+    "pure": "purê",
+    "crosse": "crossê",
+    "carrossel": "carrossel",  # sem acento — filtrado
+    "papel": "papel",           # sem acento — filtrado
+    # ─── Tecnologia ───────────────────────────────────────────────────────────
+    "pixel": "pixel",          # sem acento — filtrado
+    "email": "e-mail",
+    "wi-fi": "wi-fi",
+    "software": "software",    # sem acento
+    "hardware": "hardware",    # sem acento
+    "interface": "interface",  # sem acento — filtrado
+    "algoritmo": "algoritmo",  # sem acento — filtrado
+    "logica": "lógica",
+    "binario": "binário",
+    "binaria": "binária",
+    "binarios": "binários",
+    "grafico": "gráfico",
+    "grafica": "gráfica",
+    "graficos": "gráficos",
+    "metricas": "métricas",
+    "metrica": "métrica",
+    "metrico": "métrico",
+    "estatistica": "estatística",
+    "estatisticas": "estatísticas",
+    "semantica": "semântica",
+    "semantico": "semântico",
+    "sintatico": "sintático",
+    "sintatica": "sintática",
+    "taxonomia": "taxonomia",   # sem acento — filtrado
+    # ─── Saúde e corpo ────────────────────────────────────────────────────────
+    "osseo": "ósseo",
+    "ossea": "óssea",
+    "cardiaco": "cardíaco",
+    "cardiaca": "cardíaca",
+    "cronico": "crônico",
+    "cronica": "crônica",
+    "cronicos": "crônicos",
+    "cronicas": "crônicas",
+    "agudo": "agudo",          # sem acento
+    "febril": "febril",        # sem acento
+    "nausea": "náusea",
+    "nauseas": "náuseas",
+    "nauseante": "nauseante",  # sem acento
+    "alergia": "alergia",      # sem acento — filtrado
+    "asma": "asma",            # sem acento
+    "diabetes": "diabetes",    # sem acento
+    "hepatica": "hepática",
+    "hepatico": "hepático",
+    "renais": "renais",        # sem acento
+    "renal": "renal",          # sem acento
+    "ortopedico": "ortopédico",
+    "ortopedica": "ortopédica",
+    "carcinoma": "carcinoma",  # sem acento
+    "pneumonia": "pneumonia",  # sem acento
+    # ─── Educação e ciência ───────────────────────────────────────────────────
+    "quadratico": "quadrático",
+    "quadratica": "quadrática",
+    "geometrico": "geométrico",
+    "geometrica": "geométrica",
+    "algebrico": "algébrico",
+    "algebrica": "algébrica",
+    "empirico": "empírico",
+    "empirica": "empírica",
+    "estetico": "estético",
+    "estetica": "estética",
+    "pedagogico": "pedagógico",
+    "pedagogica": "pedagógica",
+    "bibliografico": "bibliográfico",
+    "bibliografica": "bibliográfica",
+    "topico": "tópico",
+    "topicos": "tópicos",
+    "generico": "genérico",
+    "generica": "genérica",
+    "genericos": "genéricos",
+    "especifico": "específico",
+    "especifica": "específica",
+    "especificos": "específicos",
+    "didatico": "didático",
+    "didatica": "didática",
+    "academico": "acadêmico",
+    "academica": "acadêmica",
+    "teorema": "teorema",       # sem acento
+    "hiperbole": "hipérbole",
+    "hiperboles": "hipérboles",
+    "parabola": "parábola",
+    "parabolas": "parábolas",
+    "elipse": "elipse",         # sem acento
+    "vertice": "vértice",
+    "vertices": "vértices",
+    "angulo": "ângulo",
+    "angulos": "ângulos",
+    # ─── Comidas e bebidas ────────────────────────────────────────────────────
+    "acucar": "açúcar",
+    "acucares": "açúcares",
+    "alcool": "álcool",
+    "alcoolico": "alcoólico",
+    "alcoolica": "alcoólica",
+    "iogurte": "iogurte",       # sem acento
+    "leite": "leite",           # sem acento
+    "queijo": "queijo",         # sem acento
+    "frango": "frango",         # sem acento
+    "bacalhau": "bacalhau",     # sem acento
+    "camarao": "camarão",
+    "camaroes": "camarões",
+    "cancela": "cancela",       # sem acento — filtrado
+    # ─── Verbos no futuro e subjuntivo ────────────────────────────────────────
+    "podera": "poderá",
+    "poderao": "poderão",
+    "precisara": "precisará",
+    "precisarao": "precisarão",
+    "devera": "deverá",
+    "deverao": "deverão",
+    "estara": "estará",
+    "estarao": "estarão",
+    "havera": "haverá",
+    "haverao": "haverão",
+    "encontrara": "encontrará",
+    "encontrarao": "encontrarão",
+    "acontecera": "acontecerá",
+    "comecarao": "começarão",
+    "comecara": "começará",
+    "acabara": "acabará",
+    "acabarao": "acabarão",
+    "passara": "passará",
+    "passarao": "passarão",
+    "falara": "falará",
+    "falarao": "falarão",
+    "saira": "sairá",
+    "sairao": "sairão",
+    "virao": "virão",
+    "trarao": "trarão",
+    "trara": "trará",
+    "ficara": "ficará",
+    "ficarao": "ficarão",
 }
 
 # Remove entradas onde a forma "correta" é idêntica à chave (proteção contra erros)
