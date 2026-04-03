@@ -24,13 +24,15 @@ if TYPE_CHECKING:
 
 def check_and_correct(
     word: str,
+    original_word: str,
     context: deque,
     flags: dict,
     app_state: "AppState",
     popup_queue: queue.Queue,
 ) -> None:
     """
-    Decide se `word` precisa de correção e age conforme o modo configurado.
+    Decide se `word` (lowercase) precisa de correção e age conforme o modo.
+    `original_word` preserva a capitalização original para restauração.
     Chamado pelo listener a cada espaço pressionado.
     """
     if not app_state.enabled:
@@ -55,7 +57,7 @@ def check_and_correct(
         return
 
     # ─── Monta o pedido de correção ───────────────────────────────────────────
-    correction_request = _build_request(word, result, dict_correction)
+    correction_request = _build_request(original_word, result, dict_correction)
 
     # ─── Aplica conforme o modo ──────────────────────────────────────────────
     if cfg.get("mode", "AUTO") == "AUTO":
@@ -65,33 +67,46 @@ def check_and_correct(
         popup_queue.put(correction_request)
 
 
+def _restore_case(original: str, corrected: str) -> str:
+    """Preserva a capitalização da palavra original na versão corrigida."""
+    if not original or not corrected:
+        return corrected
+    if original[0].isupper():
+        return corrected[0].upper() + corrected[1:]
+    return corrected
+
+
 def _build_request(
-    word: str,
+    original_word: str,
     ctx_result,
     dict_correction: str | None,
 ) -> dict:
     """Monta um dicionário com os dados do pedido de correção."""
     if ctx_result is not None and ctx_result.is_retroactive:
+        # Restaura case na palavra atual (a palavra anterior "a"→"à" não precisa)
+        cur_corrected = _restore_case(original_word, ctx_result.corrected_word)
         return {
             "type": "retroactive",
-            "original_word": word,
-            "corrected_word": word,       # a palavra atual não muda
+            "original_word": original_word,
+            "corrected_word": cur_corrected,
             "pre_word": ctx_result.pre_word,
             "corrected_pre": ctx_result.corrected_pre,
-            "display": f"{ctx_result.corrected_pre} {word}",
+            "display": f"{ctx_result.corrected_pre} {cur_corrected}",
         }
     if ctx_result is not None:
+        corrected = _restore_case(original_word, ctx_result.corrected_word)
         return {
             "type": "simple",
-            "original_word": word,
-            "corrected_word": ctx_result.corrected_word,
-            "display": ctx_result.corrected_word,
+            "original_word": original_word,
+            "corrected_word": corrected,
+            "display": corrected,
         }
+    corrected = _restore_case(original_word, dict_correction)
     return {
         "type": "simple",
-        "original_word": word,
-        "corrected_word": dict_correction,
-        "display": dict_correction,
+        "original_word": original_word,
+        "corrected_word": corrected,
+        "display": corrected,
     }
 
 

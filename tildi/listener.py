@@ -125,25 +125,27 @@ class KeyboardListener:
 
     def _commit_word(self) -> None:
         """Extrai a palavra do buffer e aciona o corrector."""
-        word = "".join(self._buffer).lower()
+        original_word = "".join(self._buffer)   # preserva maiúsculas/minúsculas
+        word = original_word.lower()             # versão minúscula para lookup
         self._buffer.clear()
 
         if not word:
             return
 
-        # Adiciona ao contexto ANTES de chamar o corrector
-        # (o corrector precisa ver a palavra atual como última do contexto)
-        self._context.append(word)
-
+        # Chama o corrector ANTES de adicionar ao contexto.
+        # context_analyzer.analyze() espera o contexto SEM a palavra atual:
+        # ex.: ctx=["vou","a"] + word="padaria" → detecta crase corretamente.
         corrector.check_and_correct(
             word=word,
+            original_word=original_word,
             context=self._context,
             flags=self._flags.copy(),
             app_state=self._state,
             popup_queue=self._popup_queue,
         )
 
-        # Atualiza flags de início de frase
+        # Adiciona ao contexto APÓS a verificação
+        self._context.append(word)
         self._flags["sentence_start"] = False
 
     # ─── Flags de pontuação ───────────────────────────────────────────────────

@@ -47,26 +47,25 @@ def main() -> None:
     # ─── 5. Ícone na bandeja ──────────────────────────────────────────────────
     icon = create_tray(app_state, stop_callback=stop_all)
 
-    # run_detached() inicia o tray em background thread no Linux/Windows;
-    # no macOS pode bloquear — usamos setup para chamar run_detached e liberar.
-    def tray_setup(icon):
-        icon.visible = True
+    def _popup_loop():
+        """Processa pedidos de popup até o stop_event ser sinalizado."""
+        while not stop_event.is_set():
+            try:
+                request = popup_queue.get(timeout=0.15)
+                popup.ask_user(request, app_state)
+            except queue.Empty:
+                pass
 
-    # Tenta run_detached (pystray >= 0.19); caso não exista, roda em thread separada
-    try:
+    if sys.platform == "darwin":
+        # macOS: AppKit/NSStatusBar exige a main thread para icon.run().
+        # Popups são processados em thread de background (modo Permissão
+        # cai para AUTO automaticamente quando tkinter não está na main thread).
+        threading.Thread(target=_popup_loop, daemon=True).start()
+        icon.run()  # bloqueia a main thread — necessário no macOS
+    else:
+        # Linux / Windows: run_detached libera a main thread para os popups.
         icon.run_detached()
-    except AttributeError:
-        tray_thread = threading.Thread(target=icon.run, args=(tray_setup,), daemon=True)
-        tray_thread.start()
-
-    # ─── 6. Main loop: processa popups enquanto o app estiver rodando ─────────
-    while not stop_event.is_set():
-        try:
-            request = popup_queue.get(timeout=0.15)
-            # Processa popup na main thread (requisito do tkinter no macOS)
-            popup.ask_user(request, app_state)
-        except queue.Empty:
-            pass
+        _popup_loop()  # bloqueia a main thread até stop_event
 
     # ─── 7. Encerramento ──────────────────────────────────────────────────────
     listener.stop()
