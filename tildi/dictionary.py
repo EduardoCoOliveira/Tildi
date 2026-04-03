@@ -170,7 +170,8 @@ CORRECTIONS: dict[str, str] = {
     "poderia": "poderia",  # já está correto, manter para evitar falso positivo — removido
     # ─── ó / ô ────────────────────────────────────────────────────────────────
     "so": "só",
-    "nos": "nós",
+    # "nos" removido — ambíguo: "nos" (pronome oblíquo) vs "nós" (sujeito)
+    # Tratado pelo context_analyzer com regra sentence_start
     "apos": "após",
     "orgao": "órgão",
     "orgaos": "órgãos",
@@ -315,8 +316,7 @@ CORRECTIONS: dict[str, str] = {
     "po": "pó",
     "bo": "bô",             # interjeição — removido pelo filtro
     "pro": "pró",
-    "nos": "nós",
-    "vos": "vós",
+    # "nos"/"vos" removidos — ambíguos com pronomes oblíquos; tratados pelo context_analyzer
     # ─── Substantivos e adjetivos frequentes ─────────────────────────────────
     "nivel": "nível",
     "niveis": "níveis",

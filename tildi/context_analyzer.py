@@ -98,6 +98,8 @@ def analyze(
         or _check_ha(word, ctx)
         or _check_porque(word, flags)
         or _check_mas(word, ctx)
+        or _check_nos(word, ctx, flags)
+        or _check_faca(word, ctx, flags)
     )
     return result
 
@@ -214,5 +216,54 @@ def _check_mas(word: str, ctx: list) -> Optional[AnalysisResult]:
     # Verifica se a palavra imediatamente anterior é verbo ser/estar
     if ctx[-1] in _VERBOS_SER_ESTAR:
         return AnalysisResult(corrected_word="más")
+
+    return None
+
+
+# ─── Regra 5: Nós (sujeito) vs nos (pronome oblíquo) ─────────────────────────
+
+def _check_nos(word: str, ctx: list, flags: dict) -> Optional[AnalysisResult]:
+    """
+    "nos" no início de frase → "nós" (pronome sujeito).
+    "nos" após verbo permanece sem acento (pronome oblíquo: "ele nos ajudou").
+
+    Exemplos:
+      "Nos vamos ao mercado"  → "Nós vamos ao mercado"  ✓
+      "ele nos ajudou"        → "ele nos ajudou"         ✓ (sem correção)
+    """
+    if word != "nos":
+        return None
+
+    if flags.get("sentence_start") or not ctx:
+        return AnalysisResult(corrected_word="nós")
+
+    return None
+
+
+# ─── Regra 6: Faça (imperativo/subjuntivo de fazer) ──────────────────────────
+
+_SUBJUNTIVO_TRIGGERS = {
+    "que", "para", "embora", "quando", "como", "enquanto",
+    "antes", "depois", "caso", "se", "oxala", "oxalá",
+}
+
+def _check_faca(word: str, ctx: list, flags: dict) -> Optional[AnalysisResult]:
+    """
+    "faca" → "faça" em contexto verbal (imperativo ou subjuntivo).
+    Evita corrigir "faca" = utensílio de cozinha.
+
+    Exemplos:
+      "Faca isso agora"  → "Faça isso agora"  (início de frase = imperativo)
+      "espero que faca"  → "espero que faça"  (após "que" = subjuntivo)
+      "comprei uma faca" → "comprei uma faca"  ✓ (sem correção — substantivo)
+    """
+    if word != "faca":
+        return None
+
+    if flags.get("sentence_start") or not ctx:
+        return AnalysisResult(corrected_word="faça")
+
+    if ctx[-1] in _SUBJUNTIVO_TRIGGERS:
+        return AnalysisResult(corrected_word="faça")
 
     return None
