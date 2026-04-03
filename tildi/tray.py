@@ -25,7 +25,7 @@ import pystray
 from pystray import MenuItem as Item, Menu
 
 from tildi import config as cfg_module
-from tildi import autostart
+from tildi import autostart, popup
 from tildi.app_state import AppState
 
 
@@ -70,6 +70,9 @@ def create_tray(app_state: AppState, stop_callback: Callable) -> pystray.Icon:
         _save("autostart", new_val)
         icon.update_menu()
 
+    def on_add_word(icon, item):
+        threading.Thread(target=popup.show_add_word_dialog, daemon=True).start()
+
     def on_quit(icon, item):
         stop_callback()
         icon.stop()
@@ -107,6 +110,8 @@ def create_tray(app_state: AppState, stop_callback: Callable) -> pystray.Icon:
         Item("Análise Contextual", on_toggle_context, checked=is_context),
         Menu.SEPARATOR,
         Item("Iniciar com o sistema", on_toggle_autostart, checked=is_autostart),
+        Menu.SEPARATOR,
+        Item("Adicionar palavra...", on_add_word),
         Menu.SEPARATOR,
         Item("Sair", on_quit),
     )

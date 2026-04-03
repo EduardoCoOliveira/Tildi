@@ -3,9 +3,53 @@ Dicionário estático de correções de acentuação.
 Chaves: palavra sem acento (minúsculas).
 Valores: forma correta em português.
 Palavras ambíguas por contexto (a, e, o, para, mas) são tratadas em context_analyzer.py.
+
+Palavras adicionadas pelo usuário são salvas em ~/.config/tildi/user_words.json
+e mescladas em CORRECTIONS durante a inicialização do módulo.
 """
 
-CORRECTIONS: dict[str, str] = {
+import json
+import pathlib
+
+_USER_WORDS_PATH = pathlib.Path.home() / ".config" / "tildi" / "user_words.json"
+
+
+def _load_user_words() -> dict[str, str]:
+    """Lê o arquivo de palavras do usuário; retorna {} se ausente ou inválido."""
+    try:
+        with open(_USER_WORDS_PATH, encoding="utf-8") as f:
+            data = json.load(f)
+        return {
+            k: v for k, v in data.items()
+            if isinstance(k, str) and isinstance(v, str)
+        }
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return {}
+
+
+def add_user_word(original: str, corrected: str) -> bool:
+    """
+    Adiciona uma entrada ao dicionário do usuário, persiste em disco
+    e atualiza CORRECTIONS em memória imediatamente.
+
+    Retorna True se a entrada foi aceita, False se inválida (iguais ou vazias).
+    """
+    key = original.strip().lower()
+    value = corrected.strip()
+    if not key or not value or key == value.lower():
+        return False
+    CORRECTIONS[key] = value
+    existing = _load_user_words()
+    existing[key] = value
+    _USER_WORDS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp = _USER_WORDS_PATH.with_suffix(".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(existing, f, ensure_ascii=False, indent=2, sort_keys=True)
+    tmp.replace(_USER_WORDS_PATH)
+    return True
+
+
+_BUILT_IN: dict[str, str] = {
     # ─── ão / ã ───────────────────────────────────────────────────────────────
     "entao": "então",
     "nao": "não",
@@ -646,7 +690,324 @@ CORRECTIONS: dict[str, str] = {
     "trara": "trará",
     "ficara": "ficará",
     "ficarao": "ficarão",
+    # ─── Família e relacionamentos ────────────────────────────────────────────
+    "familia": "família",
+    "familias": "famílias",
+    "conjuge": "cônjuge",
+    "conjuges": "cônjuges",
+    "orfao": "órfão",
+    "orfaos": "órfãos",
+    "orfas": "órfãs",
+    "viuva": "viúva",
+    "viuvo": "viúvo",
+    "viuvas": "viúvas",
+    "viuvos": "viúvos",
+    "cidadao": "cidadão",
+    "cidadaos": "cidadãos",
+    "cidadas": "cidadãs",
+    # ─── Cotidiano e serviços ─────────────────────────────────────────────────
+    "servico": "serviço",
+    "servicos": "serviços",
+    "negocio": "negócio",
+    "negocios": "negócios",
+    "preco": "preço",
+    "precos": "preços",
+    "endereco": "endereço",
+    "enderecos": "endereços",
+    "horario": "horário",
+    "horarios": "horários",
+    "calendario": "calendário",
+    "calendarios": "calendários",
+    "usuario": "usuário",
+    "usuarios": "usuários",
+    "usuario": "usuário",
+    "veiculo": "veículo",
+    "veiculos": "veículos",
+    "semaforo": "semáforo",
+    "semaforos": "semáforos",
+    "sotao": "sótão",
+    "sotaos": "sótãos",
+    "catalogo": "catálogo",
+    "catalogos": "catálogos",
+    "ola": "olá",
+    "obrigacao": "obrigação",
+    "obrigacoes": "obrigações",
+    "crianca": "criança",
+    "criancas": "crianças",
+    # ─── Palavras com -ção adicionais ─────────────────────────────────────────
+    "televisao": "televisão",
+    "padrao": "padrão",
+    "padroes": "padrões",
+    "capitao": "capitão",
+    "campeao": "campeão",
+    "campeaos": "campeões",
+    "tradicao": "tradição",
+    "tradicoes": "tradições",
+    "federacao": "federação",
+    "federacoes": "federações",
+    "fracao": "fração",
+    "fracoes": "frações",
+    "celebracao": "celebração",
+    "celebracoes": "celebrações",
+    "comemoracao": "comemoração",
+    "comemorações": "comemorações",
+    "inauguracao": "inauguração",
+    "classificacao": "classificação",
+    "classificacoes": "classificações",
+    "justificacao": "justificação",
+    "justificacoes": "justificações",
+    "reducao": "redução",
+    "reducoes": "reduções",
+    "promocao": "promoção",
+    "promocoes": "promoções",
+    "ocupacao": "ocupação",
+    "ocupacoes": "ocupações",
+    "preocupacao": "preocupação",
+    "preocupacoes": "preocupações",
+    "preparacao": "preparação",
+    "preparacoes": "preparações",
+    "distribuicao": "distribuição",
+    "distribuicoes": "distribuições",
+    "contribuicao": "contribuição",
+    "contribuicoes": "contribuições",
+    "interrupcao": "interrupção",
+    "interrupcoes": "interrupções",
+    "intuicao": "intuição",
+    "conducao": "condução",
+    "conducoes": "conduções",
+    "comocao": "comoção",
+    "comocoes": "comoções",
+    "nocao": "noção",
+    "nocoes": "noções",
+    # ─── Palavras com -ência ──────────────────────────────────────────────────
+    "diferenca": "diferença",
+    "diferencas": "diferenças",
+    "semelhanca": "semelhança",
+    "semelhancas": "semelhanças",
+    "licenca": "licença",
+    "licencas": "licenças",
+    "distancia": "distância",
+    "distancias": "distâncias",
+    "importancia": "importância",
+    "importancias": "importâncias",
+    "substancia": "substância",
+    "substancias": "substâncias",
+    "instancia": "instância",
+    "instancias": "instâncias",
+    "elegancia": "elegância",
+    "tolerancia": "tolerância",
+    "vigilancia": "vigilância",
+    "abundancia": "abundância",
+    "frequencia": "frequência",
+    "frequencias": "frequências",
+    "preferencia": "preferência",
+    "preferencias": "preferências",
+    "experiencia": "experiência",
+    "experiencias": "experiências",
+    "competencia": "competência",
+    "competencias": "competências",
+    "eficiencia": "eficiência",
+    "eficiencias": "eficiências",
+    "dependencia": "dependência",
+    "dependencias": "dependências",
+    "independencia": "independência",
+    "emergencia": "emergência",
+    "emergencias": "emergências",
+    "urgencia": "urgência",
+    "urgencias": "urgências",
+    "excelencia": "excelência",
+    "agencia": "agência",
+    "agencias": "agências",
+    "paciencia": "paciência",
+    "consciencia": "consciência",
+    "violencia": "violência",
+    "violencias": "violências",
+    "residencia": "residência",
+    "residencias": "residências",
+    "presidencia": "presidência",
+    "referencia": "referência",
+    "referencias": "referências",
+    "ocorrencia": "ocorrência",
+    "ocorrencias": "ocorrências",
+    "correspondencia": "correspondência",
+    "tendencia": "tendência",
+    "tendencias": "tendências",
+    "inteligencia": "inteligência",
+    "evidencia": "evidência",
+    "evidencias": "evidências",
+    "ciencia": "ciência",
+    "ciencias": "ciências",
+    "audiencia": "audiência",
+    "audiencias": "audiências",
+    "incidencia": "incidência",
+    "incidencias": "incidências",
+    "persistencia": "persistência",
+    "consistencia": "consistência",
+    "suficiencia": "suficiência",
+    "insuficiencia": "insuficiência",
+    "confluencia": "confluência",
+    "influencia": "influência",
+    "influencias": "influências",
+    # ─── Geografia e divisões ─────────────────────────────────────────────────
+    "regiao": "região",
+    "regioes": "regiões",
+    "municipio": "município",
+    "municipios": "municípios",
+    "territorio": "território",
+    "territorios": "territórios",
+    # ─── Adjetivos -ico/-ica (novos) ──────────────────────────────────────────
+    "classicos": "clássicos",
+    "classicas": "clássicas",
+    "historicos": "históricos",
+    "historicas": "históricas",
+    "biologico": "biológico",
+    "biologica": "biológica",
+    "biologicos": "biológicos",
+    "biologicas": "biológicas",
+    "ecologico": "ecológico",
+    "ecologica": "ecológica",
+    "ecologicos": "ecológicos",
+    "ecologicas": "ecológicas",
+    "romantico": "romântico",
+    "romantica": "romântica",
+    "romanticos": "românticos",
+    "romanticas": "românticas",
+    "tragico": "trágico",
+    "tragica": "trágica",
+    "tragicos": "trágicos",
+    "tragicas": "trágicas",
+    "comico": "cômico",
+    "comica": "cômica",
+    "comicos": "cômicos",
+    "ironico": "irônico",
+    "ironica": "irônica",
+    "ironicos": "irônicos",
+    "ironicas": "irônicas",
+    "plastico": "plástico",
+    "plastica": "plástica",
+    "plasticos": "plásticos",
+    "plasticas": "plásticas",
+    "poetico": "poético",
+    "poetica": "poética",
+    "poeticos": "poéticos",
+    "lirico": "lírico",
+    "lirica": "lírica",
+    "liricos": "líricos",
+    "dramatico": "dramático",
+    "dramatica": "dramática",
+    "dramaticos": "dramáticos",
+    "acustico": "acústico",
+    "acustica": "acústica",
+    "acusticos": "acústicos",
+    "simbolico": "simbólico",
+    "simbolica": "simbólica",
+    "simbolicos": "simbólicos",
+    "tipico": "típico",
+    "tipica": "típica",
+    "tipicos": "típicos",
+    "tipicas": "típicas",
+    "autentico": "autêntico",
+    "autentica": "autêntica",
+    "autenticos": "autênticos",
+    "autenticas": "autênticas",
+    "efemero": "efêmero",
+    "efemera": "efêmera",
+    "efemeros": "efêmeros",
+    "cronico": "crônico",
+    "cronica": "crônica",
+    "sincronico": "sincrônico",
+    "sincronica": "sincrônica",
+    "fisicos": "físicos",
+    "fisicas": "físicas",
+    "quimicos": "químicos",
+    "quimicas": "químicas",
+    "matematicos": "matemáticos",
+    "matematicas": "matemáticas",
+    "tecnologico": "tecnológico",
+    "tecnologica": "tecnológica",
+    "tecnologicos": "tecnológicos",
+    "tecnologicas": "tecnológicas",
+    "farmaceutico": "farmacêutico",
+    "farmaceutica": "farmacêutica",
+    "juridicos": "jurídicos",
+    "juridicas": "jurídicas",
+    # ─── Verbos com cedilha (novos) ───────────────────────────────────────────
+    "alcancar": "alcançar",
+    "alcanca": "alcança",
+    "alcancam": "alcançam",
+    "alcancou": "alcançou",
+    "alcancamos": "alcançamos",
+    "avancar": "avançar",
+    "avanca": "avança",
+    "avancam": "avançam",
+    "avancou": "avançou",
+    "lancar": "lançar",
+    "lanca": "lança",
+    "lancam": "lançam",
+    "lancou": "lançou",
+    "lancamos": "lançamos",
+    "comecaram": "começaram",
+    "graca": "graça",
+    "gracas": "graças",
+    "ameacar": "ameaçar",
+    "ameaca": "ameaça",
+    "ameacam": "ameaçam",
+    "ameacou": "ameaçou",
+    "abrace": "abrace",   # sem acento — filtrado
+    "abracar": "abraçar",
+    "abraca": "abraça",
+    "abracam": "abraçam",
+    "abracou": "abraçou",
+    "cancao": "canção",   # já tinha, mantido para segurança
+    # ─── Esportes e lazer ────────────────────────────────────────────────────
+    "olimpiada": "olimpíada",
+    "olimpiadas": "olimpíadas",
+    "ginastica": "ginástica",
+    "ginastico": "ginástico",
+    "natacao": "natação",
+    "campeonato": "campeonato",   # sem acento — filtrado
+    # ─── Verbos no futuro (novos) ─────────────────────────────────────────────
+    "tentara": "tentará",
+    "tentarao": "tentarão",
+    "mostrara": "mostrará",
+    "mostrarao": "mostrarão",
+    "continuara": "continuará",
+    "continuarao": "continuarão",
+    "chegara": "chegará",
+    "chegarao": "chegarão",
+    "voltara": "voltará",
+    "voltarao": "voltarão",
+    "usara": "usará",
+    "usarao": "usarão",
+    "levara": "levará",
+    "levarao": "levarão",
+    "trarao": "trarão",
+    "virara": "virará",
+    "virarao": "virarão",
+    "mudara": "mudará",
+    "mudarao": "mudarão",
+    "melhorara": "melhorará",
+    "melhorarao": "melhorarão",
+    "crescera": "crescerá",
+    "crescerao": "crescerão",
+    "resolvera": "resolverá",
+    "resolverao": "resolverão",
+    "escolhera": "escolherá",
+    "escolherao": "escolherão",
+    "receberá": "receberá",
+    "recebera": "receberá",
+    "receberao": "receberão",
+    "seguira": "seguirá",
+    "seguirao": "seguirão",
+    "abriria": "abriria",   # sem acento — filtrado
+    "abrira": "abrirá",
+    "abrirap": "abrirão",
 }
 
-# Remove entradas onde a forma "correta" é idêntica à chave (proteção contra erros)
-CORRECTIONS = {k: v for k, v in CORRECTIONS.items() if k != v.lower()}
+# Filtra no-ops e expõe como CORRECTIONS (mutável em runtime)
+CORRECTIONS: dict[str, str] = {
+    k: v for k, v in _BUILT_IN.items() if k != v.lower()
+}
+
+# Mescla palavras adicionadas pelo usuário (sobrepõem built-in se houver conflito)
+CORRECTIONS.update({k: v for k, v in _load_user_words().items() if k != v.lower()})
